@@ -38,12 +38,16 @@
       </button>
 
       <p v-if="message" class="message">{{ message }}</p>
+      <p v-if="adminExists" class="signup">
+        아직 계정이 없나요?
+        <RouterLink to="/signup">회원가입</RouterLink>
+      </p>
     </form>
   </section>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 
@@ -52,6 +56,7 @@ const password = ref('')
 const show = ref(false)
 const submitting = ref(false)
 const message = ref('')
+const adminExists = ref(false)
 const auth = useAuthStore()
 const router = useRouter()
 const route = useRoute()
@@ -72,6 +77,10 @@ const onSubmit = async () => {
     submitting.value = false
   }
 }
+
+onMounted(async () => {
+  adminExists.value = await auth.checkAdmin()
+})
 </script>
 
 <style scoped>
@@ -112,4 +121,5 @@ h2 { margin: 0 0 10px; }
 }
 .submit:disabled { opacity: 0.6; cursor: not-allowed; }
 .message { margin: 6px 0 0; color: #bdbdc7; font-size: 14px; }
+.signup { margin: 8px 0 0; font-size: 14px; }
 </style>

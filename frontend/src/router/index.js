@@ -3,13 +3,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 const Home = () => import('../pages/Home.vue')
 const Login = () => import('../pages/Login.vue')
 const Setup = () => import('../pages/Setup.vue')
+const Signup = () => import('../pages/Signup.vue')
 const Sum = () => import('../pages/Sum.vue')
+const AdminSiteSettings = () => import('../pages/AdminSiteSettings.vue')
 
 const routes = [
   { path: '/', name: 'home', component: Home },
   { path: '/login', name: 'login', component: Login },
   { path: '/setup', name: 'setup', component: Setup },
+  { path: '/signup', name: 'signup', component: Signup },
   { path: '/sum', name: 'sum', component: Sum },
+  { path: '/admin/site-settings', name: 'admin-site-settings', component: AdminSiteSettings },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

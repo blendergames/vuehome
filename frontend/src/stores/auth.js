@@ -7,6 +7,7 @@ export const useAuthStore = defineStore('auth', {
     loading: false,
     error: '',
     needsSetup: null, // null: unknown, boolean after check
+    adminExists: null,
   }),
   getters: {
     isAuthenticated: (s) => Boolean(s.token),
@@ -23,6 +24,32 @@ export const useAuthStore = defineStore('auth', {
         this.needsSetup = false
       }
       return this.needsSetup
+    },
+    async checkAdmin() {
+      if (this.adminExists !== null) return this.adminExists
+      try {
+        const res = await fetch('/api/auth/admin-exists')
+        if (!res.ok) throw new Error('admin check failed')
+        const data = await res.json()
+        this.adminExists = Boolean(data.admin)
+      } catch {
+        this.adminExists = false
+      }
+      return this.adminExists
+    },
+    async signup({ id, password }) {
+      this.error = ''
+      const res = await fetch('/api/auth/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, password }),
+      })
+      if (!res.ok) {
+        const msg = await res.text()
+        this.error = msg || '가입 실패'
+        throw new Error(this.error)
+      }
+      return true
     },
     async adminSetup({ id, password }) {
       this.error = ''
