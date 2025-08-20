@@ -24,11 +24,11 @@ const nudge = () => { clicked.value = true; setTimeout(() => (clicked.value = fa
 
 <style scoped>
 h2 { margin: 0 0 10px; }
-p { margin: 0 0 16px; color: #cbd5e1; }
+p { margin: 0 0 16px; color: #b3b3b8; }
 .cta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .btn {
   background: var(--accent);
-  color: #062a12;
+  color: #0a1a12;
   border: none;
   border-radius: 8px;
   padding: 10px 14px;
@@ -36,6 +36,5 @@ p { margin: 0 0 16px; color: #cbd5e1; }
   cursor: pointer;
 }
 .hint { color: var(--muted); }
-.checklist { margin: 0; padding-left: 16px; color: #e2e8f0; }
+.checklist { margin: 0; padding-left: 16px; color: #e2e2e6; }
 </style>
-
