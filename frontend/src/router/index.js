@@ -6,6 +6,8 @@ const Setup = () => import('../pages/Setup.vue')
 const Signup = () => import('../pages/Signup.vue')
 const Sum = () => import('../pages/Sum.vue')
 const AdminSiteSettings = () => import('../pages/AdminSiteSettings.vue')
+const AdminCrawler = () => import('../pages/AdminCrawler.vue')
+const AdminCrawlerResults = () => import('../pages/AdminCrawlerResults.vue')
 
 const routes = [
   { path: '/', name: 'home', component: Home },
@@ -14,6 +16,8 @@ const routes = [
   { path: '/signup', name: 'signup', component: Signup },
   { path: '/sum', name: 'sum', component: Sum },
   { path: '/admin/site-settings', name: 'admin-site-settings', component: AdminSiteSettings },
+  { path: '/admin/crawler', name: 'admin-crawler', component: AdminCrawler },
+  { path: '/admin/crawler/results', name: 'admin-crawler-results', component: AdminCrawlerResults },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 
