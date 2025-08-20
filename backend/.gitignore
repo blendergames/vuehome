@@ -1,0 +1,28 @@
+# .NET build outputs
+bin/
+obj/
+out/
+artifacts/
+TestResults/
+
+# Visual Studio / VS Code / Rider
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.iml
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+

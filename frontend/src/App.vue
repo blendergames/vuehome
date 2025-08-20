@@ -4,6 +4,13 @@
       <h1 class="logo">VueHome</h1>
       <nav class="nav">
         <RouterLink to="/">홈</RouterLink>
+        <RouterLink to="/sum">덧셈</RouterLink>
+        <template v-if="!auth.isAuthenticated">
+          <RouterLink to="/login">로그인</RouterLink>
+        </template>
+        <template v-else>
+          <button class="linklike" @click="onLogout">로그아웃</button>
+        </template>
       </nav>
     </header>
 
@@ -18,7 +25,17 @@
   </template>
 
 <script setup>
+import { useAuthStore } from './stores/auth'
+import { useRouter } from 'vue-router'
+
 const year = new Date().getFullYear()
+const auth = useAuthStore()
+const router = useRouter()
+
+const onLogout = () => {
+  auth.logout()
+  router.push({ name: 'login' })
+}
 </script>
 
 <style>
@@ -38,6 +55,7 @@ body { background: var(--bg); color: var(--text); font-family: system-ui, -apple
 .logo { margin: 0; font-size: 18px; letter-spacing: 0.5px; }
 .nav a { color: var(--text); text-decoration: none; margin-left: 16px; opacity: 0.9; }
 .nav a.router-link-active { color: var(--accent); }
+.linklike { background: transparent; color: var(--text); border: none; margin-left: 16px; cursor: pointer; opacity: 0.9; }
 .main { padding: 20px; }
 .footer { padding: 14px 20px; color: var(--muted); border-top: 1px solid #1a1a1d; background: #0e0e10; }
 .panel {

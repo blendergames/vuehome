@@ -7,6 +7,12 @@ export default defineConfig({
     host: true, // 0.0.0.0 바인딩으로 IP 접속 허용
     port: 5173,
     strictPort: true,
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5080',
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     host: true,

@@ -6,6 +6,7 @@
     <div class="cta">
       <button @click="nudge" class="btn">데모 액션</button>
       <span v-if="clicked" class="hint">클릭됨! (로컬 상태만)</span>
+      <RouterLink class="btn linkbtn" to="/sum">덧셈 페이지로</RouterLink>
     </div>
 
     <ul class="checklist">
@@ -35,6 +36,7 @@ p { margin: 0 0 16px; color: #b3b3b8; }
   font-weight: 600;
   cursor: pointer;
 }
+.linkbtn { text-decoration: none; display: inline-block; }
 .hint { color: var(--muted); }
 .checklist { margin: 0; padding-left: 16px; color: #e2e2e6; }
 </style>
