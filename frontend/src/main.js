@@ -11,13 +11,20 @@ app.use(pinia)
 app.use(router)
 
 // 전역 라우터 가드: Pinia 사용
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   const auth = useAuthStore()
-  if (!auth.isAuthenticated && to.name !== 'login') {
-    return { name: 'login', query: { redirect: to.fullPath } }
+  // 초기 설정 필요 여부 우선 확인
+  const needs = await auth.checkSetup()
+  if (needs && to.name !== 'setup') {
+    return { name: 'setup' }
   }
-  if (auth.isAuthenticated && to.name === 'login') {
-    return { name: 'home' }
+  if (!needs) {
+    if (!auth.isAuthenticated && to.name !== 'login') {
+      return { name: 'login', query: { redirect: to.fullPath } }
+    }
+    if (auth.isAuthenticated && (to.name === 'login' || to.name === 'setup')) {
+      return { name: 'home' }
+    }
   }
 })
 

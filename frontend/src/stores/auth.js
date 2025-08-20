@@ -6,11 +6,39 @@ export const useAuthStore = defineStore('auth', {
     user: null,
     loading: false,
     error: '',
+    needsSetup: null, // null: unknown, boolean after check
   }),
   getters: {
     isAuthenticated: (s) => Boolean(s.token),
   },
   actions: {
+    async checkSetup() {
+      if (this.needsSetup !== null) return this.needsSetup
+      try {
+        const res = await fetch('/api/auth/setup-needed')
+        if (!res.ok) throw new Error('setup check failed')
+        const data = await res.json()
+        this.needsSetup = Boolean(data.setup)
+      } catch {
+        this.needsSetup = false
+      }
+      return this.needsSetup
+    },
+    async adminSetup({ id, password }) {
+      this.error = ''
+      const res = await fetch('/api/auth/admin-setup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id, password }),
+      })
+      if (!res.ok) {
+        const msg = await res.text()
+        this.error = msg || '설정 실패'
+        throw new Error(this.error)
+      }
+      this.needsSetup = false
+      return true
+    },
     async login({ id, password }) {
       this.error = ''
       this.loading = true
@@ -46,4 +74,3 @@ export const useAuthStore = defineStore('auth', {
     },
   },
 })
-

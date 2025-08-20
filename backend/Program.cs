@@ -1,4 +1,6 @@
 using System.Text.Json.Serialization;
+using MySqlConnector;
+using BCrypt.Net;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +19,31 @@ builder.Services.AddCors(options =>
 
 var app = builder.Build();
 
+// DB 준비: users 테이블 생성 및 커넥션 팩토리
+string? connStr = builder.Configuration.GetConnectionString("Default")
+    ?? Environment.GetEnvironmentVariable("CONNECTION_STR");
+
+if (string.IsNullOrWhiteSpace(connStr))
+{
+    throw new InvalidOperationException("Database connection string is not configured.");
+}
+
+static async Task EnsureUsersTableAsync(string connectionString)
+{
+    await using var conn = new MySqlConnection(connectionString);
+    await conn.OpenAsync();
+    var sql = @"CREATE TABLE IF NOT EXISTS users (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        username VARCHAR(64) NOT NULL UNIQUE,
+        password_hash VARCHAR(255) NOT NULL,
+        role VARCHAR(32) NOT NULL
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;";
+    await using var cmd = new MySqlCommand(sql, conn);
+    await cmd.ExecuteNonQueryAsync();
+}
+
+await EnsureUsersTableAsync(connStr);
+
 app.UseCors("ViteDev");
 
 if (app.Environment.IsDevelopment())
@@ -27,17 +54,56 @@ if (app.Environment.IsDevelopment())
 
 app.MapGet("/api/health", () => Results.Ok(new { status = "ok" }));
 
-app.MapPost("/api/auth/login", (LoginRequest req) =>
+app.MapGet("/api/auth/setup-needed", async () =>
 {
-    // Demo 인증: 실제로는 DB/IDP/JWT 발급 로직으로 교체
-    if (string.Equals(req.Id, "admin", StringComparison.OrdinalIgnoreCase)
-        && req.Password == "codexcli")
+    await using var conn = new MySqlConnection(connStr);
+    await conn.OpenAsync();
+    await using var cmd = new MySqlCommand("SELECT COUNT(*) FROM users", conn);
+    var count = Convert.ToInt64(await cmd.ExecuteScalarAsync());
+    return Results.Ok(new { setup = count == 0 });
+});
+
+app.MapPost("/api/auth/admin-setup", async (LoginRequest req) =>
+{
+    await using var conn = new MySqlConnection(connStr);
+    await conn.OpenAsync();
+    // 이미 유저가 있으면 거부
+    await using (var check = new MySqlCommand("SELECT COUNT(*) FROM users", conn))
     {
-        var user = new { id = req.Id, name = "관리자" };
-        var token = "demo-token"; // TODO: JWT로 교체
-        return Results.Ok(new { token, user });
+        var count = Convert.ToInt64(await check.ExecuteScalarAsync());
+        if (count > 0)
+            return Results.Conflict(new { message = "이미 사용자가 존재합니다." });
     }
-    return Results.Unauthorized();
+
+    var hash = BCrypt.Net.BCrypt.HashPassword(req.Password);
+    await using (var insert = new MySqlCommand("INSERT INTO users (username, password_hash, role) VALUES (@u, @p, 'admin')", conn))
+    {
+        insert.Parameters.AddWithValue("@u", req.Id);
+        insert.Parameters.AddWithValue("@p", hash);
+        await insert.ExecuteNonQueryAsync();
+    }
+    return Results.Ok(new { ok = true });
+});
+
+app.MapPost("/api/auth/login", async (LoginRequest req) =>
+{
+    await using var conn = new MySqlConnection(connStr);
+    await conn.OpenAsync();
+    await using var cmd = new MySqlCommand("SELECT username, password_hash, role FROM users WHERE username=@u", conn);
+    cmd.Parameters.AddWithValue("@u", req.Id);
+    await using var reader = await cmd.ExecuteReaderAsync();
+    if (!await reader.ReadAsync())
+        return Results.Unauthorized();
+
+    var user = reader.GetString("username");
+    var hash = reader.GetString("password_hash");
+    var role = reader.GetString("role");
+
+    if (!BCrypt.Net.BCrypt.Verify(req.Password, hash))
+        return Results.Unauthorized();
+
+    var token = "demo-token"; // TODO: JWT로 교체
+    return Results.Ok(new { token, user = new { id = user, role } });
 });
 
 app.MapPost("/api/math/add", (AddRequest req) =>
