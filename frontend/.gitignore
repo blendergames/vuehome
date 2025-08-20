@@ -1,0 +1,60 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Diagnostic reports (https://nodejs.org/api/report.html)
+report.[0-9]*.json
+
+# Runtime data
+pids
+*.pid
+*.seed
+*.pid.lock
+
+# Dependency directories
+node_modules/
+jspm_packages/
+
+# Build outputs
+dist/
+dist-ssr/
+build/
+build-*/
+
+# Coverage
+coverage/
+*.lcov
+
+# Caches
+.cache/
+.tmp/
+tmp/
+temp/
+.npm/
+.pnpm-store/
+.vite/
+.eslintcache
+.stylelintcache
+
+# Vite/Testing
+vite.svg
+.vitest/
+
+# Env files (keep example only)
+.env
+.env.*
+!.env.example
+
+# Editor/IDE
+.idea/
+.vscode/
+*.swp
+
+# OS files
+.DS_Store
+Thumbs.db
+
